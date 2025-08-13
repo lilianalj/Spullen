@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quiz • Neurociências Avançadas — Neurorreabilitação & Neuroplasticidade</title>
+<style>
+  :root{
+    --bg:#0f1226;
+    --fg:#eef2ff;
+    --muted:#b6c0ff;
+    --accent:#7c9cff;
+    --good:#22c55e;
+    --bad:#ef4444;
+    --medium:#f59e0b;
+    --hard:#e11d48;
+    --card:#171a36cc;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu;
+    color:var(--fg); background:radial-gradient(1200px 600px at 20% -10%, #1c1f44 0%, #0f1226 60%, #090a13 100%);
+    min-height:100vh; overflow-x:hidden;
+  }
+  /* Fundo "cérebro" */
+  .axons{position:fixed; inset:0; pointer-events:none; opacity:.25; filter:blur(0.2px);
+    background:
+      radial-gradient( circle at 30% 20%, #a3b5ff33 0 8%, transparent 9% ),
+      radial-gradient( circle at 60% 70%, #8fa0ff2d 0 7%, transparent 8% ),
+      radial-gradient( 1000px 500px at 110% 10%, #7a89ff1a, transparent 60% );}
+  .spark{position:fixed; width:2px; height:2px; border-radius:50%; background:#a5b4fc; animation:blink 2.4s linear infinite}
+  @keyframes blink { 0%,100%{opacity:.2} 50%{opacity:1; box-shadow:0 0 10px 2px #a5b4fc55} }
+
+  header{display:flex; align-items:center; gap:12px; padding:16px 20px; position:sticky; top:0;
+    background:linear-gradient(to bottom, #0f1226 60%, #0f122600); border-bottom:1px solid #242850}
+  .avatar{width:46px; height:46px; border-radius:50%; background:#222753; display:grid; place-items:center; font-size:26px; box-shadow:0 0 0 2px #2b3170 inset, 0 4px 14px #0a0c1d}
+  .title h1{margin:0; font-size:18px}
+  .title small{color:var(--muted)}
+
+  main{max-width:980px; margin:24px auto 80px; padding:0 16px}
+  .card{background:var(--card); border:1px solid #282c5b; border-radius:18px; padding:18px; backdrop-filter:blur(6px); box-shadow:0 12px 40px #0b0e25cc}
+  .row{display:grid; gap:18px}
+  .hud{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+  .badge{padding:6px 10px; border-radius:999px; font-weight:600; background:#1b1f46; border:1px solid #2b3170}
+  .easy{color:var(--good); border-color:#214c33; background:#0b2a1a}
+  .medium{color:var(--medium); border-color:#5b3d0a; background:#2a1b07}
+  .hard{color:var(--hard); border-color:#5a0e23; background:#2a0811}
+  progress{width:200px; height:12px; accent-color:var(--accent)}
+
+  .question{font-size:20px; margin:8px 0 4px; font-weight:700}
+  .options{display:grid; gap:10px; margin:8px 0 4px}
+  .opt{display:flex; gap:12px; align-items:center; background:#121533; border:1px solid #283073; border-radius:14px; padding:12px; cursor:pointer; transition:transform .06s ease, border-color .2s ease}
+  .opt:hover{transform:translateY(-1px); border-color:#3b47a4}
+  .opt input{accent-color:var(--accent); transform:scale(1.25)}
+  .actions{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap}
+  button{padding:12px 16px; border-radius:12px; border:1px solid #3b47a4; background:#14194a; color:var(--fg); cursor:pointer; font-weight:700; transition:transform .06s ease, background .2s ease}
+  button:hover{transform:translateY(-1px); background:#18205f}
+  .explanation{margin-top:12px; border-left:4px solid #2b3170; padding:10px 12px; background:#0f1438; border-radius:8px}
+  .explanation.good{border-left-color:var(--good)}
+  .explanation.bad{border-left-color:var(--bad)}
+  .muted{color:var(--muted)}
+  .score{font-size:22px; font-weight:900; text-align:center; padding:12px; background:#11143a; border:1px solid #2b3170; border-radius:14px}
+  .footer{margin-top:16px; color:var(--muted); text-align:center}
+  .hidden{display:none}
+  .pill{padding:4px 10px; border-radius:999px; background:#1b1f46; border:1px solid #2b3170}
+  .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:#0d1131; padding:2px 6px; border-radius:6px; border:1px solid #283073}
+
+  /* Neurônio mascot */
+  .neuron{position:fixed; right:16px; bottom:16px; display:flex; align-items:center; gap:10px; background:#121533; border:1px solid #283073; border-radius:16px; padding:10px 12px; box-shadow:0 8px 28px #080a1eaa}
+  .neuron .face{font-size:28px}
+  .neuron .bubble{max-width:280px; font-weight:600}
+
+  /* Timer */
+  .timer{font-weight:900; letter-spacing:.5px}
+  .timer.low{color:#f59e0b}
+  .timer.critical{color:#ef4444}
+
+  /* Leaderboard table */
+  table{width:100%; border-collapse:collapse}
+  th,td{border:1px solid #2b3170; padding:8px; text-align:left}
+  th{background:#10143a}
+</style>
+</head>
+<body>
+<div class="axons"></div>
+<header>
+  <div class="avatar">🧠</div>
+  <div class="title">
+    <h1>Quiz: Neuroplasticidade & Neurorreabilitação</h1>
+    <small class="muted">Versão com seleção por dificuldade, timer e ranking.</small>
+  </div>
+</header>
+<main class="row">
+  <section class="card">
+    <!-- Painel de configuração -->
+    <div class="hud" id="setup">
+      <label class="badge">Nome do aluno: <input id="studentName" placeholder="Ex.: Ana" style="margin-left:8px; padding:6px 8px; border-radius:8px; border:1px solid #2b3170; background:#0f1438; color:var(--fg)"/></label>
+      <label class="badge">Dificuldade:
+        <select id="difficulty" style="margin-left:8px; padding:6px 8px; border-radius:8px; border:1px solid #2b3170; background:#0f1438; color:var(--fg)">
+          <option value="Todas">Todas</option>
+          <option value="Fácil">Fácil</option>
+          <option value="Média">Média</option>
+          <option value="Difícil">Difícil</option>
+        </select>
+      </label>
+      <label class="badge">Tempo por questão:
+        <select id="timePerQ" style="margin-left:8px; padding:6px 8px; border-radius:8px; border:1px solid #2b3170; background:#0f1438; color:var(--fg)">
+          <option value="60">60 s</option>
+          <option value="45">45 s</option>
+          <option value="30">30 s</option>
+          <option value="20">20 s</option>
+        </select>
+      </label>
+      <button id="btnStart">Iniciar</button>
+    </div>
+
+    <!-- HUD de jogo -->
+    <div class="hud hidden" id="gameHUD">
+      <span class="badge" id="qCount">Questão 1/15</span>
+      <span class="badge" id="diff">Dificuldade: <span class="pill">—</span></span>
+      <span class="badge">Progresso <progress id="prog" max="15" value="0"></progress></span>
+      <span class="badge">Pontuação: <strong id="score">0</strong></span>
+      <span class="badge">⏱ <span id="timer" class="timer">60</span>s</span>
+    </div>
+
+    <div class="question" id="questionText">Selecione as opções e clique em Iniciar.</div>
+    <div class="muted" id="meta"></div>
+    <form class="options" id="options"></form>
+
+    <div class="actions">
+      <button id="btnCheck" type="button" class="hidden">Conferir resposta</button>
+      <button id="btnNext" type="button" class="hidden">Próxima questão ⟶</button>
+      <button id="btnRestart" type="button" class="hidden">Reiniciar</button>
+    </div>
+
+    <div id="feedback" class="explanation hidden"></div>
+
+    <div id="leaderboardSection" class="hidden" style="margin-top:16px">
+      <h3>Ranking da turma</h3>
+      <table id="leaderboard">
+        <thead><tr><th>#</th><th>Aluno</th><th>Pontuação</th><th>%</th><th>Tempo total</th><th>Data</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="actions" style="margin-top:10px">
+        <button id="btnExport">Exportar CSV</button>
+        <button id="btnClearLB">Zerar ranking</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="footer">
+    <p>Conteúdo acadêmico (jul/2025) baseado na sua aula “Reabilitação motora”. © Para ensino em pós-graduação.</p>
+  </section>
+</main>
+
+<!-- Mascote Neurônio -->
+<div class="neuron" id="neuron">
+  <div class="face" id="neuronFace">😊</div>
+  <div class="bubble" id="neuronText">Pront@ para disparar potenciais de ação? Escoha as opções e clique em Iniciar!</div>
+</div>
+
+<script>
+  // sparks
+  for(let i=0;i<70;i++){const s=document.createElement('div');s.className='spark';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDelay=(Math.random()*2.5)+'s';document.body.appendChild(s)}
+
+  // Mascote
+  const neuronFace = document.getElementById('neuronFace');
+  const neuronText = document.getElementById('neuronText');
+  function cheer(msg){ neuronFace.textContent='🤩'; neuronText.textContent=msg }
+  function sad(msg){ neuronFace.textContent='😢'; neuronText.textContent=msg }
+  function neutral(msg){ neuronFace.textContent='😊'; neuronText.textContent=msg }
+
+  // Questões (mesmo banco; 5F,5M,5D)
+  const questions = [
+    {diff:'Fácil', q:'O que é neuroplasticidade no contexto adulto?', options:['Capacidade do SNC de manter a anatomia imutável após a puberdade.','Capacidade do tecido neural de alterar estrutura e função em resposta a experiências, uso, lesões e ambiente.','Apenas a capacidade de regenerar axônios após traumas.','Fenômeno exclusivo do hipocampo em humanos.'], answer:1, explanation:'A aula define neuroplasticidade como a capacidade do tecido neural de mudar estrutura e função em resposta a experiências, ambiente, uso/ desuso e lesões, base dos processos de aprendizagem, memória e recuperação na reabilitação.', ref:'[Neuroplasticidade: definição e relevância clínica]'},
+    {diff:'Fácil', q:'Qual princípio resume a Lei de Hebb?', options:['Neurônios que disparam alternadamente, desconectam.','Neurônios que disparam juntos, conectam-se mais fortemente (LTP).','LTP e LTD não têm relação com aprendizagem.','Sinapses só mudam durante o sono REM.'], answer:1, explanation:'A “musculação sináptica” hebbiana: prática intensiva, “use ou perca” e consolidação — base para LTP (potenciação de longo prazo) e remodelamento dendrítico/sináptico.', ref:'[Hebb 1949; sinapses hebbianas e LTP/LTD]'},
+    {diff:'Fácil', q:'No AVC isquêmico, quando tende a ocorrer a maior recuperação espontânea?', options:['Nos primeiros 3 meses, com desaceleração após; em média até 6–24 meses.','Apenas após 2 anos.','Somente nas primeiras 48 horas.','Recuperação é linear por 5 anos.'], answer:0, explanation:'A recuperação é maior nos primeiros 3 meses, com ganhos que podem se estender em média até 6 meses–2 anos; depois, é menos previsível.', ref:'[Plasticidade/recuperação pós-AVC: janelas temporais]'},
+    {diff:'Fácil', q:'Qual é o “padrão-ouro” para estimular neuroplasticidade na reabilitação?', options:['Uso rotineiro de ISRS para todos os pacientes.','Terapia restaurativa baseada em atividade: treino tarefa-específico, intensivo e progressivo.','Somente neuromodulação (TMS/rTDCS) sem treino.','Apenas repouso com estimulação sensorial passiva.'], answer:1, explanation:'A aula enfatiza que a terapia baseada em atividade, tarefa-específica e intensiva é o padrão-ouro; técnicas e facilitação evoluem com demanda e tempo.', ref:'[Padrões de reabilitação motora; treino tarefa-específico]'},
+    {diff:'Fácil', q:'Exercício aeróbico na fase subaguda/crônica tende a…', options:['Reduzir BDNF e piorar aprendizagem.','Atuar como “primer” para treino motor e funções executivas, associado a aumento de BDNF.','Ser ineficaz para cognição.','Ser contraindicado em todos os casos de AVC.'], answer:1, explanation:'Exercício aeróbico moderado-intenso atua como “primer” dependente de atividade (BDNF), potencializando aprendizado motor e alguns domínios cognitivos.', ref:'[Atividade física, BDNF e aprendizado motor]'},
+    {diff:'Média', q:'Quais mecanismos de reorganização são descritos após lesão focal (ex.: AVC)?', options:['Apenas neurogênese hipocampal.','Reorganização perilesional; recrutamento de áreas relacionadas; aumento de atividade no hemisfério contralateral com possível assunção de funções.','Somente degeneração walleriana.','Exclusivamente modulação espinal.'], answer:1, explanation:'A aula descreve reorganização perilesional, recrutamento de áreas relacionadas e aumento de atividade contralateral — mecanismos que podem ser modulados pela reabilitação.', ref:'[Hummel & Cohen 2005; reorganização pós-lesão]'},
+    {diff:'Média', q:'“Diásquise” refere-se a…', options:['Morte neuronal por excitotoxicidade.','Hipoatividade/metabolismo reduzido em áreas não lesadas mas conectadas à região lesada, com melhora funcional quando se resolve.','Apenas edema vasogênico.','Fenômeno de desmielinização periférica.'], answer:1, explanation:'A resolução da diásquise (hipoatividade conectômica à distância) está associada à melhora comportamental.', ref:'[Diásquise e recuperação funcional]'},
+    {diff:'Média', q:'No modelo clássico “impairment → disability → handicap” (OMS 1980/1993), a reabilitação moderna acrescenta metas como…', options:['Somente reversão anatômica.','Qualidade de vida, independência funcional, participação social e orientação à família.','Eliminação de escalas funcionais.','Restrição do paciente a um único serviço.'], answer:1, explanation:'A abordagem atual foca funcionalidade, participação, QV e rede de cuidados continuados, além de medidas estruturadas.', ref:'[Modelo funcional/participação e continuidade de cuidados]'},
+    {diff:'Média', q:'Para quais objetivos a terapia do espelho tem sido aplicada na aula?', options:['Apenas dor nociceptiva.','Treino motor (destreza, coordenação), heminegligência e consciência corporal.','Somente linguagem.','Exclusivamente tremor essencial.'], answer:1, explanation:'A terapia do espelho aparece como intervenção para membro parético (destreza/coordenação), heminegligência e consciência corporal.', ref:'[Terapia do espelho: indicações]'},
+    {diff:'Média', q:'Sobre robótica em neurorreabilitação segundo os dados apresentados:', options:['Robôs para membro superior melhoram AVDs/função manual em AVE subagudo (jovens), mas sem efeito em força de pinça; Lokomat tem evidências que não recomendam.','Lokomat é superior a todas as terapias.','Robótica substitui totalmente o terapeuta.','Não existem RCTs.'], answer:0, explanation:'Síntese da aula: revisão (37 RCTs, n=1119) apontou melhora em AVDs/função manual com robótica de MS; evidências não recomendam Lokomat para MI.', ref:'[Laver et al.; robótica MS vs. Lokomat]'},
+    {diff:'Difícil', q:'Qual padrão de “inibição inter-hemisférica” é descrito após AVC e como isso orienta TMS?', options:['Agudo: maior M1 ipsilesional; TMS deve sempre inibir o hemisfério lesado.','Agudo: aumento M1 contralesional e SMA bilateral; crônico: tendência ao padrão normal. Estratégias TMS incluem inibir o contralesional hiperexcitável e/ou excitar o ipsilesional hipoativo.','Não há alterações inter-hemisféricas.','Apenas estimulação do cerebelo é eficaz.'], answer:1, explanation:'A aula mostra o desequilíbrio inicial com hiperatividade contralesional e o racional para TMS: inibição do lado “bom” hiperexcitável e/ou facilitação do lado lesado.', ref:'[Grefkes & Fink 2011; Hamilton 2011; TMS na inibição inter-hemisférica]'},
+    {diff:'Difícil', q:'Sobre rTDCS/TDCS na aula:', options:['Há recomendações nível A para reabilitação motora no AVC.','Não há recomendações nível A; há recomendações nível B para algumas condições (ex.: fibromialgia, depressão não resistente). Não usar rotineiramente ISRS para recuperação funcional, e evidência em AVC é inconsistente.','Evidência robusta para todos os usos cognitivos.','Uso livre sem riscos.'], answer:1, explanation:'A síntese indica ausência de recomendações nível A; recomendações nível B em alguns quadros não motores; em AVC, resultados inconsistentes e cuidado com extrapolações.', ref:'[Lefacheur 2016; Alashram 2022; Chu 2022]'},
+    {diff:'Difícil', q:'Sobre toxina botulínica na espasticidade pós-lesão do SNC:', options:['Potencializa liberação de acetilcolina, aumentando tônus.','Bloqueia a placa motora cortando proteínas de exocitose (ACh), levando a relaxamento; cria “janela” para treino; pico ~1 mês e fim ~3 meses.','Não tem utilidade funcional.','É preferível sempre à fisioterapia.'], answer:1, explanation:'Mecanismo: entrada no terminal, clivagem de proteínas da exocitose (SNARE), bloqueio de ACh; efeito temporário útil para facilitar alinhamento postural e treino dos músculos paréticos.', ref:'[Toxina botulínica: mecanismo e uso em reabilitação]'},
+    {diff:'Difícil', q:'Segundo a aula, um componente do algoritmo de prognóstico de recuperação do MS superior (ex.: PREP2) inclui:', options:['Apenas idade.','Sinal clinicamente útil: SAFE (abdução do ombro + extensão dos dedos) ≈ 10, associado a integridade do trato corticoespinhal e MEP ao ECD.','Somente neuroimagem funcional.','Exames de líquor.'], answer:1, explanation:'A aula cita PREP2/SAFE (ombro+dedos ≈10), integridade do TCE (DTI) e MEP ao ECD no lado parético como marcadores para estratificar potencial de recuperação do MS.', ref:'[PREP2/SAFE; TCE/DTI; MEP]'},
+    {diff:'Difícil', q:'Sobre “ambiente enriquecido” (EE) e intervenções combinadas:', options:['Não há evidência de benefício em modelos animais ou humanos.','EE (social e físico) e reabilitação motora estão associados a marcadores de neuroplasticidade e melhora funcional em modelos animais e estudos humanos selecionados.','EE é apenas privação sensorial.','EE deve substituir totalmente a terapia específica.'], answer:1, explanation:'A aula discute EE como componente com sinais de benefício (modelos animais e humanos), somando-se a atividade física e intervenções sensório-motoras.', ref:'[Johansson & Belichenko; Tse; Smith — Ambiente Enriquecido]'}
+  ];
+
+  const refMap = {
+    '[Neuroplasticidade: definição e relevância clínica]':'Definição geral e papel em aprendizagem/memória/recuperação (Guggisberg 2019).',
+    '[Hebb 1949; sinapses hebbianas e LTP/LTD]':'Lei de Hebb, LTP/LTD, prática intensiva.',
+    '[Plasticidade/recuperação pós-AVC: janelas temporais]':'Recuperação maior até 3 meses; média até 6–24 meses.',
+    '[Padrões de reabilitação motora; treino tarefa-específico]':'Terapia baseada em atividade, tarefa-específica e intensiva.',
+    '[Atividade física, BDNF e aprendizado motor]':'Exercício como “primer” via BDNF; ganhos cognitivos selecionados.',
+    '[Hummel & Cohen 2005; reorganização pós-lesão]':'Perilesão, recrutamento de áreas relacionadas, contralateral.',
+    '[Diásquise e recuperação funcional]':'Resolução de diásquise associada à melhora.',
+    '[Modelo funcional/participação e continuidade de cuidados]':'QV, funcionalidade, participação, rede de cuidados.',
+    '[Terapia do espelho: indicações]':'Destreza/coordenação, heminegligência, consciência corporal.',
+    '[Laver et al.; robótica MS vs. Lokomat]':'Melhora AVDs/função manual com robótica MS; Lokomat não recomendado.',
+    '[Grefkes & Fink 2011; Hamilton 2011; TMS na inibição inter-hemisférica]':'Padrões inter-hemisféricos e racional de TMS.',
+    '[Lefacheur 2016; Alashram 2022; Chu 2022]':'rTDCS sem nível A; recomendações B em outros quadros; evidência inconsistente no AVC.',
+    '[Toxina botulínica: mecanismo e uso em reabilitação]':'Clivagem SNARE, bloqueio ACh, janela para treino (pico ~1m; fim ~3m).',
+    '[PREP2/SAFE; TCE/DTI; MEP]':'SAFE ≈10; integridade TCE; MEP como preditores de MS.',
+    '[Johansson & Belichenko; Tse; Smith — Ambiente Enriquecido]':'EE social/físico associado a plasticidade e ganhos.'
+  };
+
+  // Estado
+  let pool = [];
+  let idx = 0, score = 0;
+  let totalTime = 0, perQ = 60, tInt = null, timeLeft = 60;
+  const qCount = document.getElementById('qCount');
+  const diff = document.getElementById('diff').querySelector('.pill');
+  const prog = document.getElementById('prog');
+  const scoreEl = document.getElementById('score');
+  const qText = document.getElementById('questionText');
+  const meta = document.getElementById('meta');
+  const options = document.getElementById('options');
+  const feedback = document.getElementById('feedback');
+  const btnCheck = document.getElementById('btnCheck');
+  const btnNext = document.getElementById('btnNext');
+  const btnRestart = document.getElementById('btnRestart');
+  const gameHUD = document.getElementById('gameHUD');
+  const setup = document.getElementById('setup');
+  const timerEl = document.getElementById('timer');
+  const nameEl = document.getElementById('studentName');
+  const diffSel = document.getElementById('difficulty');
+  const timeSel = document.getElementById('timePerQ');
+  const btnStart = document.getElementById('btnStart');
+
+  // Leaderboard
+  const leaderboardSection = document.getElementById('leaderboardSection');
+  const leaderboardBody = document.querySelector('#leaderboard tbody');
+  const btnExport = document.getElementById('btnExport');
+  const btnClearLB = document.getElementById('btnClearLB');
+
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]] } return a }
+  function formatSec(s){ const m=Math.floor(s/60).toString().padStart(2,'0'); const r=(s%60).toString().padStart(2,'0'); return `${m}:${r}` }
+
+  function buildPool(){
+    const d = diffSel.value;
+    const filtered = d==='Todas'? [...questions] : questions.filter(q=>q.diff===d);
+    // Garantir 15 itens: se filtrar, repetimos por sorteio com embaralhamento (sem prejuízo para dinâmica)
+    pool = [];
+    const copy = shuffle([...filtered]);
+    while(pool.length<15){
+      if(copy.length===0) copy.push(...shuffle([...filtered]));
+      pool.push(copy.pop());
+    }
+    pool = shuffle(pool);
+  }
+
+  function render(){
+    const q = pool[idx];
+    qCount.textContent = `Questão ${idx+1}/15`;
+    diff.textContent = q.diff; diff.className = 'pill ' + (q.diff==='Fácil'?'easy':q.diff==='Média'?'medium':'hard');
+    prog.value = idx; qText.textContent = q.q; meta.textContent = '';
+    feedback.className = 'explanation hidden'; feedback.innerHTML = '';
+    btnNext.classList.add('hidden'); btnCheck.classList.remove('hidden'); btnCheck.disabled=false;
+
+    options.innerHTML='';
+    q.options.forEach((t,i)=>{
+      const id=`opt${idx}_${i}`; const label=document.createElement('label'); label.className='opt';
+      label.innerHTML=`<input type="radio" name="opt" id="${id}" value="${i}"><span>${t}</span>`; options.appendChild(label);
+    });
+
+    // Timer por questão
+    timeLeft = perQ; timerEl.textContent=timeLeft; timerEl.className='timer';
+    if(tInt) clearInterval(tInt);
+    tInt = setInterval(()=>{
+      timeLeft--; totalTime++;
+      timerEl.textContent=timeLeft;
+      if(timeLeft<=15) timerEl.classList.add('low');
+      if(timeLeft<=5) timerEl.classList.add('critical');
+      if(timeLeft<=0){ clearInterval(tInt); autoCheck(); }
+    },1000);
+  }
+
+  function getSelected(){ const r = options.querySelector('input[name="opt"]:checked'); return r? parseInt(r.value,10): null }
+
+  function autoCheck(){
+    const q = pool[idx];
+    const sel = getSelected();
+    const correct = sel===q.answer;
+    if(correct){ score++; scoreEl.textContent=score; cheer('Sinapse turbinada! Resposta correta.'); }
+    else { sad('Ih… despolarização falhou. Vamos pra próxima!'); }
+    feedback.classList.remove('hidden'); feedback.classList.add(correct?'good':'bad');
+    feedback.innerHTML = `<div><strong>${correct?'✔ Resposta correta!':'⏳ Tempo esgotado ou incorreta.'}</strong></div><div>${q.explanation}</div><div class="muted" style="margin-top:6px">Fonte: ${q.ref} — conteúdo da aula (jul/2025).</div>`;
+    btnCheck.disabled=true; btnNext.classList.remove('hidden');
+  }
+
+  btnCheck.addEventListener('click', ()=>{ clearInterval(tInt); autoCheck(); });
+  btnNext.addEventListener('click', ()=>{
+    if(idx<14){ idx++; render(); neutral('Concentre-se: próxima questão!'); }
+    else { endGame(); }
+  });
+
+  function endGame(){
+    clearInterval(tInt);
+    const pct = Math.round((score/15)*100);
+    feedback.classList.remove('hidden'); feedback.classList.add('good');
+    feedback.innerHTML += `<div class="score" style="margin-top:10px">Placar final: ${score}/15 (${pct}%) — Tempo ${formatSec(totalTime)}</div>`;
+    btnNext.classList.add('hidden'); btnCheck.classList.add('hidden'); btnRestart.classList.remove('hidden');
+
+    // Salvar no ranking (localStorage)
+    const name = (nameEl.value||'Aluno').trim();
+    const entry = {name, score, pct, totalTime, date: new Date().toLocaleString()};
+    const lb = JSON.parse(localStorage.getItem('neuroQuizLB')||'[]');
+    lb.push(entry);
+    lb.sort((a,b)=> b.score - a.score || a.totalTime - b.totalTime );
+    localStorage.setItem('neuroQuizLB', JSON.stringify(lb));
+    renderLB();
+    leaderboardSection.classList.remove('hidden');
+
+    if(pct>=80) cheer('Fantástico! Homeostase sináptica em dia. 🎉'); else if(pct>=60) neutral('Bom trabalho! Bora consolidar mais.'); else sad('Tudo bem errar: plasticidade precisa de prática!');
+  }
+
+  function renderLB(){
+    const lb = JSON.parse(localStorage.getItem('neuroQuizLB')||'[]');
+    leaderboardBody.innerHTML='';
+    lb.forEach((e,i)=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML = `<td>${i+1}</td><td>${e.name}</td><td>${e.score}/15</td><td>${e.pct}%</td><td>${formatSec(e.totalTime)}</td><td>${e.date}</td>`;
+      leaderboardBody.appendChild(tr);
+    });
+  }
+
+  btnExport.addEventListener('click', ()=>{
+    const lb = JSON.parse(localStorage.getItem('neuroQuizLB')||'[]');
+    const header = 'pos,aluno,pontos,percentual,tempo,data\n';
+    const rows = lb.map((e,i)=> [i+1, e.name, `${e.score}/15`, `${e.pct}%`, formatSec(e.totalTime), e.date].join(','));
+    const csv = header + rows.join('\n');
+    const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download='ranking-quiz-neuro.csv'; a.click(); URL.revokeObjectURL(url);
+  });
+
+  btnClearLB.addEventListener('click', ()=>{ localStorage.removeItem('neuroQuizLB'); renderLB(); });
+
+  btnRestart.addEventListener('click', ()=>{ idx=0; score=0; scoreEl.textContent=0; prog.value=0; totalTime=0; leaderboardSection.classList.add('hidden'); setup.classList.remove('hidden'); gameHUD.classList.add('hidden'); neutral('Vamos de novo? Selecione as opções e clique em Iniciar.'); });
+
+  document.getElementById('btnStart').addEventListener('click', ()=>{
+    perQ = parseInt(timeSel.value,10)||60;
+    buildPool(); idx=0; score=0; totalTime=0; scoreEl.textContent=0; prog.value=0;
+    setup.classList.add('hidden'); gameHUD.classList.remove('hidden');
+    neutral(`Força ${(nameEl.value||'Aluno')}! Dificuldade: ${diffSel.value}.`);
+    renderLB(); render();
+  });
+</script>
+</body>
+</html>
